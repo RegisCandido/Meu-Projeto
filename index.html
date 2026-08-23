@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meu Projeto</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0F1B17">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meu Projeto">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#0F1B17;
+    --surface:#172922;
+    --surface-2:#1E342A;
+    --ink:#EAE6D9;
+    --ink-dim:#93A69A;
+    --ink-faint:#5E6F65;
+    --gold:#CBA135;
+    --gold-soft:rgba(203,161,53,0.14);
+    --wine:#B15468;
+    --wine-soft:rgba(177,84,104,0.14);
+    --line:rgba(234,230,217,0.09);
+    --line-strong:rgba(234,230,217,0.20);
+    --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    padding:48px 24px 80px;
+  }
+  .app{
+    max-width:1080px;
+    margin:0 auto;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--gold);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:16px;height:1px;
+    background:var(--gold);
+    display:inline-block;
+  }
+  header{
+    margin-bottom:40px;
+    border-bottom:1px solid var(--line-strong);
+    padding-bottom:28px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(28px,4vw,42px);
+    margin:10px 0 8px;
+    letter-spacing:-0.01em;
+  }
+  header p{
+    color:var(--ink-dim);
+    font-size:15px;
+    max-width:520px;
+    line-height:1.5;
+    margin:0;
+  }
+  .layout{
+    display:grid;
+    grid-template-columns:320px 1fr;
+    gap:0;
+    border:1px solid var(--line-strong);
+    background:var(--surface);
+  }
+  @media (max-width:820px){
+    .layout{grid-template-columns:1fr;}
+    .form-col{border-right:none !important;border-bottom:1px solid var(--line-strong);}
+  }
+
+  /* ---- FORM COLUMN ---- */
+  .form-col{
+    padding:28px 26px 32px;
+    border-right:1px solid var(--line-strong);
+  }
+  .tabs{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    margin-bottom:28px;
+    border:1px solid var(--line-strong);
+  }
+  .tab-btn{
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    font-weight:600;
+    text-align:left;
+    padding:13px 14px;
+    background:transparent;
+    border:none;
+    color:var(--ink-dim);
+    cursor:pointer;
+    position:relative;
+    border-bottom:1px solid var(--line);
+    transition:color .15s ease, background .15s ease;
+  }
+  .tab-btn:last-child{border-bottom:none;}
+  .tab-btn .num{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--ink-faint);
+    margin-right:8px;
+    font-size:12px;
+  }
+  .tab-btn.active{
+    color:var(--ink);
+    background:var(--gold-soft);
+  }
+  .tab-btn.active .num{color:var(--gold);}
+  .tab-btn.active::before{
+    content:'';
+    position:absolute;
+    left:0;top:0;bottom:0;
+    width:2px;
+    background:var(--gold);
+  }
+
+  .field{
+    margin-bottom:22px;
+  }
+  .field label{
+    display:block;
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    margin-bottom:8px;
+    font-weight:600;
+  }
+  .input-row{
+    display:flex;
+    align-items:baseline;
+    border-bottom:1px solid var(--line-strong);
+    padding-bottom:6px;
+    transition:border-color .15s ease;
+  }
+  .input-row:focus-within{border-color:var(--gold);}
+  .input-row .prefix{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--ink-faint);
+    font-size:15px;
+    margin-right:6px;
+  }
+  .input-row input{
+    background:transparent;
+    border:none;
+    outline:none;
+    color:var(--ink);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:17px;
+    width:100%;
+    font-variant-numeric:tabular-nums;
+  }
+  .input-row input::placeholder{color:var(--ink-faint);}
+  .segmented{
+    display:flex;
+    gap:0;
+    border:1px solid var(--line-strong);
+    width:fit-content;
+    margin-top:8px;
+  }
+  .segmented button{
+    background:transparent;
+    border:none;
+    color:var(--ink-dim);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    padding:6px 12px;
+    cursor:pointer;
+    border-right:1px solid var(--line-strong);
+  }
+  .segmented button:last-child{border-right:none;}
+  .segmented button.active{
+    background:var(--gold);
+    color:#17240F;
+    font-weight:600;
+  }
+  .hint{
+    font-size:11.5px;
+    color:var(--ink-faint);
+    margin-top:6px;
+    line-height:1.4;
+  }
+
+  /* ---- RESULT PANEL ---- */
+  .result-col{
+    padding:32px 32px 8px;
+  }
+  .hero-label{
+    color:var(--ink-dim);
+    font-size:12.5px;
+    margin-bottom:6px;
+  }
+  .hero-number{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(34px,5vw,54px);
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-0.01em;
+    color:var(--ink);
+    line-height:1.1;
+  }
+  .hero-sub{
+    font-size:13px;
+    color:var(--ink-dim);
+    margin-top:8px;
+    display:flex;
+    gap:18px;
+    flex-wrap:wrap;
+  }
+  .hero-sub b{color:var(--ink);font-weight:600;}
+  .hero-sub .dot{color:var(--gold);}
+  .goal-banner{
+    margin-top:14px;
+    padding:10px 14px;
+    background:var(--wine-soft);
+    border-left:2px solid var(--wine);
+    font-size:12.5px;
+    color:var(--ink-dim);
+    display:none;
+  }
+  .goal-banner.show{display:block;}
+  .goal-banner b{color:var(--ink);}
+
+  .chart-wrap{
+    margin-top:24px;
+    height:230px;
+    position:relative;
+  }
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:28px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+  }
+  thead th{
+    text-align:right;
+    font-family:'Inter',sans-serif;
+    font-size:10.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    font-weight:600;
+    padding:8px 6px;
+    border-bottom:1px solid var(--line-strong);
+  }
+  thead th:first-child, tbody td:first-child{text-align:left;}
+  tbody td{
+    text-align:right;
+    padding:9px 6px;
+    border-bottom:1px solid var(--line);
+    color:var(--ink);
+    font-variant-numeric:tabular-nums;
+  }
+  tbody tr:hover{background:var(--surface-2);}
+  tbody td.year{color:var(--ink-dim);}
+  tbody td.juros{color:var(--gold);}
+  .table-wrap{max-height:280px;overflow-y:auto;}
+  .table-wrap::-webkit-scrollbar{width:6px;}
+  .table-wrap::-webkit-scrollbar-thumb{background:var(--line-strong);}
+
+  footer{
+    margin-top:18px;
+    padding:16px 32px 24px;
+    font-size:11.5px;
+    color:var(--ink-faint);
+    border-top:1px solid var(--line);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="eyebrow">Planejamento financeiro</div>
+    <h1>Calculadora de Investimentos</h1>
+    <p>Projete quanto seu dinheiro pode crescer com aportes mensais e juros compostos — ou descubra quanto guardar por mês para chegar a uma meta.</p>
+  </header>
+
+  <div class="layout">
+    <div class="form-col">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabA" onclick="setMode('final')"><span class="num">01</span>Quanto vou acumular</button>
+        <button class="tab-btn" id="tabB" onclick="setMode('goal')"><span class="num">02</span>Aporte necessário p/ meta</button>
+      </div>
+
+      <div class="field">
+        <label for="initial">Valor inicial</label>
+        <div class="input-row"><span class="prefix">R$</span><input id="initial" inputmode="numeric" value="1000"></div>
+      </div>
+
+      <div class="field" id="monthlyField">
+        <label for="monthly">Aporte mensal</label>
+        <div class="input-row"><span class="prefix">R$</span><input id="monthly" inputmode="numeric" value="500"></div>
+      </div>
+
+      <div class="field" id="goalField" style="display:none;">
+        <label for="goal">Meta a alcançar</label>
+        <div class="input-row"><span class="prefix">R$</span><input id="goal" inputmode="numeric" value="100000"></div>
+      </div>
+
+      <div class="field">
+        <label for="rate">Taxa de retorno</label>
+        <div class="input-row"><span class="prefix">%</span><input id="rate" inputmode="decimal" value="10"></div>
+        <div class="segmented" id="ratePeriodSeg">
+          <button class="active" data-val="anual" onclick="setRatePeriod('anual')">ao ano</button>
+          <button data-val="mensal" onclick="setRatePeriod('mensal')">ao mês</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="years">Período (anos)</label>
+        <div class="input-row"><input id="years" inputmode="decimal" value="10"></div>
+        <div class="hint">Pode usar casas decimais, ex.: 2.5 para 2 anos e 6 meses.</div>
+      </div>
+    </div>
+
+    <div class="result-col">
+      <div class="hero-label" id="heroLabel">Saldo projetado em 10 anos</div>
+      <div class="hero-number" id="heroNumber">R$ 0,00</div>
+      <div class="hero-sub" id="heroSub"></div>
+      <div class="goal-banner" id="goalBanner"></div>
+
+      <div class="chart-wrap">
+        <canvas id="chart"></canvas>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Ano</th><th>Aportado</th><th>Juros</th><th>Saldo</th></tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer>Estimativa simplificada com juros compostos — não considera impostos, taxas de administração ou inflação. Os retornos reais de qualquer investimento variam e não são garantidos.</footer>
+</div>
+
+<script>
+let mode = 'final';
+let ratePeriod = 'anual';
+let chart;
+
+const fmtBRL = (v) => v.toLocaleString('pt-BR', {style:'currency', currency:'BRL', maximumFractionDigits:0});
+const fmtBRLcents = (v) => v.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+
+function setMode(m){
+  mode = m;
+  document.getElementById('tabA').classList.toggle('active', m==='final');
+  document.getElementById('tabB').classList.toggle('active', m==='goal');
+  document.getElementById('monthlyField').style.display = m==='final' ? 'block' : 'none';
+  document.getElementById('goalField').style.display = m==='goal' ? 'block' : 'none';
+  calculate();
+}
+
+function setRatePeriod(p){
+  ratePeriod = p;
+  document.querySelectorAll('#ratePeriodSeg button').forEach(b=>{
+    b.classList.toggle('active', b.dataset.val === p);
+  });
+  calculate();
+}
+
+function currencyMask(el){
+  const digits = el.value.replace(/\D/g,'');
+  if(digits === ''){
+    el.dataset.value = '0';
+    el.value = '';
+    return;
+  }
+  const value = parseInt(digits, 10);
+  el.dataset.value = String(value);
+  el.value = value.toLocaleString('pt-BR');
+}
+
+function num(id){
+  const el = document.getElementById(id);
+  if(el.dataset && el.dataset.value !== undefined){
+    return parseInt(el.dataset.value, 10) || 0;
+  }
+  // campos de taxa/anos: aceitam vírgula como decimal
+  const raw = el.value.trim().replace(',', '.');
+  const v = parseFloat(raw);
+  return isNaN(v) ? 0 : v;
+}
+
+function buildSeries(initial, monthlyContribution, monthlyRate, months){
+  // returns array of {month, aportado, saldo}
+  const rows = [];
+  let saldo = initial;
+  let aportado = initial;
+  rows.push({month:0, aportado, saldo});
+  for(let m=1; m<=months; m++){
+    saldo = saldo * (1+monthlyRate) + monthlyContribution;
+    aportado += monthlyContribution;
+    rows.push({month:m, aportado, saldo});
+  }
+  return rows;
+}
+
+function calculate(){
+  const initial = num('initial');
+  const rateInput = num('rate');
+  const years = Math.max(num('years'), 0);
+  const months = Math.max(Math.round(years*12), 1);
+
+  const monthlyRate = ratePeriod === 'anual'
+    ? Math.pow(1 + rateInput/100, 1/12) - 1
+    : rateInput/100;
+
+  let monthlyContribution;
+  let finalValue;
+  let goalTarget = null;
+
+  if(mode === 'final'){
+    monthlyContribution = num('monthly');
+    const series = buildSeries(initial, monthlyContribution, monthlyRate, months);
+    finalValue = series[series.length-1].saldo;
+    renderResult(series, months, years, {mode:'final', finalValue, monthlyContribution});
+  } else {
+    goalTarget = num('goal');
+    if(Math.abs(monthlyRate) < 1e-9){
+      monthlyContribution = (goalTarget - initial) / months;
+    } else {
+      const growth = Math.pow(1+monthlyRate, months);
+      monthlyContribution = (goalTarget - initial*growth) * monthlyRate / (growth - 1);
+    }
+    monthlyContribution = Math.max(monthlyContribution, 0);
+    const series = buildSeries(initial, monthlyContribution, monthlyRate, months);
+    finalValue = series[series.length-1].saldo;
+    renderResult(series, months, years, {mode:'goal', finalValue, monthlyContribution, goalTarget});
+  }
+}
+
+function yearsLabel(years){
+  const y = Math.round(years*10)/10;
+  if(y===1) return '1 ano';
+  return (Number.isInteger(y) ? y : y.toFixed(1)) + ' anos';
+}
+
+function renderResult(series, months, years, info){
+  const heroLabel = document.getElementById('heroLabel');
+  const heroNumber = document.getElementById('heroNumber');
+  const heroSub = document.getElementById('heroSub');
+  const goalBanner = document.getElementById('goalBanner');
+
+  if(info.mode === 'final'){
+    heroLabel.textContent = `Saldo projetado em ${yearsLabel(years)}`;
+    heroNumber.textContent = fmtBRLcents(info.finalValue);
+    const totalAportado = series[series.length-1].aportado;
+    const juros = info.finalValue - totalAportado;
+    heroSub.innerHTML = `<span><b>${fmtBRL(totalAportado)}</b> aportado</span><span class="dot">·</span><span><b>${fmtBRL(juros)}</b> em juros</span>`;
+    goalBanner.classList.remove('show');
+  } else {
+    heroLabel.textContent = `Aporte mensal necessário`;
+    heroNumber.textContent = fmtBRLcents(info.monthlyContribution);
+    heroSub.innerHTML = `<span>para chegar a <b>${fmtBRL(info.goalTarget)}</b> em ${yearsLabel(years)}</span>`;
+    const totalAportado = series[series.length-1].aportado;
+    const juros = info.finalValue - totalAportado;
+    goalBanner.classList.add('show');
+    goalBanner.innerHTML = `Nesse ritmo, você aporta <b>${fmtBRL(totalAportado)}</b> no total e recebe <b>${fmtBRL(juros)}</b> em juros.`;
+  }
+
+  renderTable(series, months, info);
+  renderChart(series, months, info);
+}
+
+function renderTable(series, months, info){
+  const body = document.getElementById('tableBody');
+  body.innerHTML = '';
+  const totalYears = Math.ceil(months/12);
+  for(let y=1; y<=totalYears; y++){
+    const m = Math.min(y*12, months);
+    const row = series[m];
+    const tr = document.createElement('tr');
+    const juros = row.saldo - row.aportado;
+    tr.innerHTML = `<td class="year">Ano ${y}</td><td>${fmtBRL(row.aportado)}</td><td class="juros">${fmtBRL(juros)}</td><td>${fmtBRL(row.saldo)}</td>`;
+    body.appendChild(tr);
+  }
+}
+
+function renderChart(series, months, info){
+  const totalYears = Math.ceil(months/12);
+  const labels = [];
+  const saldoData = [];
+  const aportadoData = [];
+  for(let y=0; y<=totalYears; y++){
+    const m = Math.min(y*12, months);
+    labels.push('Ano ' + y);
+    saldoData.push(Math.round(series[m].saldo));
+    aportadoData.push(Math.round(series[m].aportado));
+  }
+
+  const ctx = document.getElementById('chart').getContext('2d');
+  const gradient = ctx.createLinearGradient(0,0,0,230);
+  gradient.addColorStop(0, 'rgba(203,161,53,0.28)');
+  gradient.addColorStop(1, 'rgba(203,161,53,0.0)');
+
+  const goalLine = info.mode === 'goal' ? {
+    label:'Meta',
+    data: labels.map(()=>info.goalTarget),
+    borderColor:'#B15468',
+    borderDash:[4,4],
+    borderWidth:1.5,
+    pointRadius:0,
+    fill:false,
+    tension:0
+  } : null;
+
+  const datasets = [
+    {
+      label:'Saldo total',
+      data: saldoData,
+      borderColor:'#CBA135',
+      backgroundColor: gradient,
+      borderWidth:2,
+      pointRadius:0,
+      pointHoverRadius:4,
+      pointHoverBackgroundColor:'#CBA135',
+      fill:true,
+      tension:0.25
+    },
+    {
+      label:'Aportado',
+      data: aportadoData,
+      borderColor:'#93A69A',
+      borderWidth:1.5,
+      borderDash:[2,3],
+      pointRadius:0,
+      fill:false,
+      tension:0.25
+    }
+  ];
+  if(goalLine) datasets.push(goalLine);
+
+  if(chart) chart.destroy();
+  chart = new Chart(ctx, {
+    type:'line',
+    data:{ labels, datasets },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      interaction:{ mode:'index', intersect:false },
+      plugins:{
+        legend:{
+          display:true,
+          position:'top',
+          align:'end',
+          labels:{ color:'#93A69A', font:{family:'Inter', size:11}, boxWidth:12, usePointStyle:true, pointStyle:'line' }
+        },
+        tooltip:{
+          backgroundColor:'#1E342A',
+          borderColor:'rgba(234,230,217,0.2)',
+          borderWidth:1,
+          titleColor:'#EAE6D9',
+          bodyColor:'#EAE6D9',
+          titleFont:{family:'IBM Plex Mono', size:11},
+          bodyFont:{family:'IBM Plex Mono', size:12},
+          padding:10,
+          callbacks:{
+            label: (c) => `${c.dataset.label}: ${fmtBRL(c.parsed.y)}`
+          }
+        }
+      },
+      scales:{
+        x:{
+          grid:{ color:'rgba(234,230,217,0.06)' },
+          ticks:{ color:'#5E6F65', font:{family:'IBM Plex Mono', size:10}, maxRotation:0, autoSkip:true, maxTicksLimit:8 }
+        },
+        y:{
+          grid:{ color:'rgba(234,230,217,0.06)' },
+          ticks:{
+            color:'#5E6F65',
+            font:{family:'IBM Plex Mono', size:10},
+            callback:(v)=> (v>=1000 ? (v/1000)+'k' : v)
+          }
+        }
+      }
+    }
+  });
+}
+
+['initial','monthly','goal'].forEach(id=>{
+  const el = document.getElementById(id);
+  el.addEventListener('input', ()=>{ currencyMask(el); calculate(); });
+  currencyMask(el); // formata o valor padrão já no carregamento
+});
+
+['rate','years'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', calculate);
+});
+
+calculate();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
